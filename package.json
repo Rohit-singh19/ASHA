@@ -1,0 +1,41 @@
+{
+  "name": "asha-saathi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Voice-first assistant for ASHA community health workers in India",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev:db && concurrently -k -n server,web -c blue,green \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:db": "docker compose --profile dev up -d --wait db-dev",
+    "dev:db:stop": "docker compose --profile dev stop db-dev",
+    "dev:server": "npm run dev -w @asha/server",
+    "dev:web": "npm run dev -w @asha/web",
+    "build": "npm run build -w @asha/web && npm run build -w @asha/server",
+    "docker:up": "docker compose up --build",
+    "docker:up:ai": "docker compose -f docker-compose.yml -f docker-compose.local-ai.yml up --build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write ."
+  },
+  "devDependencies": {
+    "@asha/config": "*",
+    "@eslint/js": "10.0.1",
+    "concurrently": "10.0.7",
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

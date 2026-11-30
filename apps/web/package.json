@@ -1,0 +1,35 @@
+{
+  "name": "@asha/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@asha/api-client": "*",
+    "@asha/design-tokens": "*",
+    "@asha/domain": "*",
+    "@asha/i18n": "*",
+    "@asha/voice-core": "*",
+    "@ricky0123/vad-web": "0.0.31",
+    "framer-motion": "^14.14.0",
+    "idb": "8.0.4",
+    "onnxruntime-web": "1.31.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "fake-indexeddb": "6.2.8",
+    "jsdom": "31.0.1",
+    "vite": "8.4.0"
+  }
+}

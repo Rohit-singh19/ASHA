@@ -1,0 +1,37 @@
+# Adds regional speech recognition on your own machine (whisper.cpp). Optional.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local-ai.yml up --build
+#   (or: npm run docker:up:ai)
+#
+# The first start downloads the speech model (~181 MiB) into a volume; later starts reuse it.
+# Health data never leaves your machine on this path. Without this file the app still works:
+# it falls back to the browser's own speech recognition and the keyless rules engine.
+
+services:
+  whisper:
+    build: ./docker/whisper
+    restart: unless-stopped
+    environment:
+      WHISPER_MODEL_FILE: ${WHISPER_MODEL_FILE:-ggml-small-q5_1.bin}
+      WHISPER_MODEL_URL: ${WHISPER_MODEL_URL:-}
+      WHISPER_THREADS: ${WHISPER_THREADS:-4}
+    volumes:
+      - whisper-models:/models
+    healthcheck:
+      # The server's root page (its README documents no /health; the build we ran also answers /health).
+      test: ['CMD-SHELL', 'curl -fs http://localhost:8080/ >/dev/null']
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    # Not published to the host: only the app talks to it.
+
+  app:
+    environment:
+      LOCAL_STT_WHISPER_URL: http://whisper:8080
+    depends_on:
+      whisper:
+        condition: service_started
+
+volumes:
+  whisper-models:

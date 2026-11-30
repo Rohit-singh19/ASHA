@@ -1,0 +1,90 @@
+# One command: `docker compose up --build`, then open http://localhost:3000
+# Needs no .env file and no keys. Every value below has a safe default.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: asha
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-asha}
+      POSTGRES_DB: asha
+    volumes:
+      - asha-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U asha -d asha']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    # The database is not published to the host: only the app can reach it.
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://asha:${POSTGRES_PASSWORD:-asha}@db:5432/asha
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Optional. Empty or unset means "not configured": the feature shows "key not set"
+      # and falls back to a keyless option.
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Google Gemini for conversation (a free-tier key from Google AI Studio works).
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      # Only if your whisper.cpp server sits behind a gateway that checks a bearer key.
+      WHISPER_API_KEY: ${WHISPER_API_KEY:-}
+      APP_SECRET: ${APP_SECRET:-}
+      ADMIN_PIN: ${ADMIN_PIN:-}
+      LOCAL_STT_INDIC_URL: ${LOCAL_STT_INDIC_URL:-}
+      LOCAL_STT_WHISPER_URL: ${LOCAL_STT_WHISPER_URL:-}
+      LOCAL_LLM_URL: ${LOCAL_LLM_URL:-}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-}
+
+  # Only for running the test suite against real PostgreSQL:
+  #   docker compose --profile test up -d db-test
+  #   TEST_DATABASE_URL=postgres://asha:asha@localhost:55432/postgres npm test
+  db-test:
+    profiles: ['test']
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: asha
+      POSTGRES_PASSWORD: asha
+    ports:
+      - '55432:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U asha']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # Local development database: `npm run dev` starts it. Published on 55433 so the dev server
+  # (running on your machine, not in Docker) can reach it; other projects' databases are untouched.
+  db-dev:
+    profiles: ['dev']
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: asha
+      POSTGRES_PASSWORD: asha
+      POSTGRES_DB: asha
+    ports:
+      - '127.0.0.1:55433:5432'
+    volumes:
+      - asha-db-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U asha -d asha']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  asha-db:
+  asha-db-dev:

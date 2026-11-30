@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+.git
+.github
+.agents
+.qodo
+.vitest
+.env
+.env.*
+!.env.example
+*.log
+docs
+README.md
+coverage

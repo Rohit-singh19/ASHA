@@ -1,0 +1,14 @@
+{
+  "name": "ASHA Saathi · आशा साथी",
+  "short_name": "आशा साथी",
+  "description": "Voice-first assistant for ASHA workers",
+  "start_url": "/asha",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1b6b3a",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
