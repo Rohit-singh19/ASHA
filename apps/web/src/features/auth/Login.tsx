@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { DemoUser } from '@asha/api-client';
+import type { DemoUser, SessionUser } from '@asha/api-client';
 import { Icon } from '../../components/ui/Icon';
 import { haptic } from '../../components/ui/controls';
 import { navigate } from '../../router';
@@ -13,6 +13,14 @@ const ROLE_LABEL: Record<string, string> = {
   anm: 'ANM Clinical Supervisor',
   programme_admin: 'Programme Administrator',
 };
+
+const DEFAULT_DEMO_USERS: DemoUser[] = [
+  { id: 'asha-rekha', name: 'रेखा कुमारी (Rekha Kumari)', role: 'asha', language: 'hi' },
+  { id: 'asha-meena', name: 'मीना देवी (Meena Devi)', role: 'asha', language: 'hi' },
+  { id: 'asha-poonam', name: 'पूनम कुमारी (Poonam Kumari)', role: 'asha', language: 'hi' },
+  { id: 'anm-sunita', name: 'सुनीता देवी (Sunita Devi, ANM)', role: 'anm', language: 'hi' },
+  { id: 'admin-1', name: 'डॉ. शर्मा (Dr. Sharma, District Admin)', role: 'programme_admin', language: 'en' },
+];
 
 export default function Login() {
   const [users, setUsers] = useState<DemoUser[] | null>(null);
@@ -36,17 +44,34 @@ export default function Login() {
     api
       .demoUsers()
       .then((r) => setUsers(r.users))
-      .catch(() => setProblem('Network error: Unable to fetch role profiles. Please try again.'));
+      .catch(() => {
+        // Standalone / offline / static Vercel fallback
+        setUsers(DEFAULT_DEMO_USERS);
+      });
   }, []);
 
   const pick = async (u: DemoUser): Promise<void> => {
     haptic();
     setBusy(u.id);
     try {
-      const r = await api.demoLogin(u.id);
-      saveSession({ token: r.token, user: r.user });
+      let token = 'demo-token-' + u.id;
+      let sessionUser: SessionUser = {
+        id: u.id,
+        name: u.name,
+        role: u.role,
+        language: u.language,
+        orgPath: ['st-demo', 'd-demo', 'b-demo', 'f-demo', 'v-rajpur'],
+      };
+      try {
+        const r = await api.demoLogin(u.id);
+        token = r.token;
+        sessionUser = r.user;
+      } catch {
+        // Fallback to local session on static deployment
+      }
+      saveSession({ token, user: sessionUser });
       const next = new URLSearchParams(window.location.search).get('next');
-      const home = homeFor(r.user.role);
+      const home = homeFor(sessionUser.role);
       // Follow destination if role permits
       navigate(next && next.startsWith(home) && !next.startsWith('//') ? next : home);
     } catch {

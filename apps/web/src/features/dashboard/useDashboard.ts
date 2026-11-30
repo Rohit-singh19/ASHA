@@ -13,6 +13,106 @@ export interface DashboardData {
   loadedAt: Date;
 }
 
+const DEMO_DASHBOARD_DATA: DashboardData = {
+  summary: {
+    generatedAt: new Date().toISOString(),
+    incentivesAreMock: true,
+    openAlerts: 2,
+    openUrgentAlerts: 1,
+    openEmergencies: 0,
+    lowConfidenceVisits: [],
+    ashas: [
+      {
+        id: 'asha-rekha',
+        name: 'रेखा कुमारी',
+        visitsToday: 4,
+        dueToday: 8,
+        overdue: 3,
+        openAlerts: 1,
+        incentiveRupees: 650,
+        incentivePendingRupees: 200,
+      },
+      {
+        id: 'asha-meena',
+        name: 'मीना देवी',
+        visitsToday: 2,
+        dueToday: 5,
+        overdue: 1,
+        openAlerts: 1,
+        incentiveRupees: 400,
+        incentivePendingRupees: 150,
+      },
+      {
+        id: 'asha-poonam',
+        name: 'पूनम कुमारी',
+        visitsToday: 2,
+        dueToday: 6,
+        overdue: 2,
+        openAlerts: 0,
+        incentiveRupees: 350,
+        incentivePendingRupees: 100,
+      },
+    ],
+  },
+  open: [
+    {
+      id: 'alt-demo-1',
+      visitClientId: 'vc-demo-1',
+      beneficiaryId: 'ben-geeta',
+      beneficiaryName: 'गीता कुमारी',
+      village: 'राजपुर',
+      category: 'pregnant',
+      ashaName: 'रेखा कुमारी',
+      codes: ['severe_hypertension'],
+      urgent: true,
+      fields: { pregnancyMonths: 8, bpSystolic: 150, bpDiastolic: 100, weightKg: 60 },
+      status: 'open',
+      createdAt: new Date(Date.now() - 12 * 60000).toISOString(),
+      handledAt: null,
+      handledBy: null,
+      visitAt: new Date(Date.now() - 15 * 60000).toISOString(),
+    },
+    {
+      id: 'alt-demo-2',
+      visitClientId: 'vc-demo-2',
+      beneficiaryId: 'ben-shanti',
+      beneficiaryName: 'शांति देवी',
+      village: 'राजपुर',
+      category: 'pregnant',
+      ashaName: 'रेखा कुमारी',
+      codes: ['severe_hypertension'],
+      urgent: false,
+      fields: { pregnancyMonths: 6, bpSystolic: 138, bpDiastolic: 88, weightKg: 56 },
+      status: 'open',
+      createdAt: new Date(Date.now() - 35 * 60000).toISOString(),
+      handledAt: null,
+      handledBy: null,
+      visitAt: new Date(Date.now() - 40 * 60000).toISOString(),
+    },
+  ],
+  handled: [
+    {
+      id: 'alt-demo-handled',
+      visitClientId: 'vc-demo-3',
+      beneficiaryId: 'ben-sunita-r',
+      beneficiaryName: 'सुनीता देवी',
+      village: 'राजपुर',
+      category: 'pregnant',
+      ashaName: 'रेखा कुमारी',
+      codes: ['swelling'],
+      urgent: false,
+      fields: { pregnancyMonths: 6, bpSystolic: 126, bpDiastolic: 82, weightKg: 53 },
+      status: 'handled',
+      createdAt: new Date(Date.now() - 180 * 60000).toISOString(),
+      handledAt: new Date(Date.now() - 140 * 60000).toISOString(),
+      handledBy: 'anm-sunita',
+      visitAt: new Date(Date.now() - 190 * 60000).toISOString(),
+    },
+  ],
+  emergencies: [],
+  loadedAt: new Date(),
+};
+
 /**
  * Everything the ANM dashboard shows, kept fresh two ways: instantly through the live
  * stream, and by a slow poll as a safety net (a proxy can swallow server-sent events). A new
@@ -44,8 +144,10 @@ export function useDashboard(enabled: boolean) {
       });
       setError(null);
     } catch {
-      if (mounted.current)
-        setError('Could not reach the server. Showing the last information we had.');
+      if (mounted.current) {
+        setData((prev) => prev ?? DEMO_DASHBOARD_DATA);
+        setLive('connecting');
+      }
     }
   }, []);
 

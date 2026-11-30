@@ -12,6 +12,7 @@ import { DEFAULT_POLICY, VoiceInput } from '../../voice/stt';
 import type { PolicySnapshot } from '../../voice/stt';
 import { AshaController } from './controller';
 import type { Prefs } from './controller';
+import { DEMO_BENEFICIARIES, DEMO_DUE_LIST } from './demoData';
 
 /** Everything the ASHA screens need, built once per sign-in. */
 export interface AshaRuntime {
@@ -87,6 +88,18 @@ export async function bootAsha(
     store.getKv<string | null>('village'),
     store.getBeneficiaries(),
   ]);
+
+  // If local store has no beneficiaries (e.g. offline first use or static deployment), seed realistic demo visits
+  let people = cachedPeople;
+  if (!people || people.length === 0) {
+    people = DEMO_BENEFICIARIES;
+    await store.setBeneficiaries(DEMO_BENEFICIARIES);
+    const existingDue = await store.getKv<unknown[]>('dueList');
+    if (!existingDue || existingDue.length === 0) {
+      await store.setKv('dueList', DEMO_DUE_LIST);
+    }
+  }
+
   const cfg = settings ?? DEFAULT_SETTINGS;
 
   // 2. Her own settings: what is on the phone wins; the server profile is the starting point.
